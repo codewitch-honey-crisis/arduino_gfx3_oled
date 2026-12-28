@@ -1,4 +1,4 @@
-# Arduino gfx v3 OLED demo
+# Arduino and gfx v3 OLED demo
 
 This is a small demonstration of TrueType and freeform 2d vector transforms on draw ops on an 8-bit AVR with 8KB of RAM.
 
