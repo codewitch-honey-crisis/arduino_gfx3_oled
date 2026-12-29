@@ -43,7 +43,7 @@ using namespace gfx;
 // at the 100kHz default. Define as 100000 if long wires give you trouble.
 #ifndef UI_I2C_CLOCK
 #if defined(__AVR__)
-#define UI_I2C_CLOCK 200000
+#define UI_I2C_CLOCK 400000
 #else
 #define UI_I2C_CLOCK 400000
 #endif
@@ -121,12 +121,20 @@ static void write_frame() {
         }
     }
     Wire.endTransmission();
+    if (Wire.getWireTimeoutFlag()) {
+        Wire.clearWireTimeoutFlag();
+        Serial.println("I2C timeout");
+    }
 }
 void setup() {
     Serial.begin(115200);
+    pinMode(LED_BUILTIN,OUTPUT);
+    digitalWrite(LED_BUILTIN,HIGH);
     delay(3000);
     Wire.begin();
     Wire.setClock(UI_I2C_CLOCK);
+    Wire.setWireTimeout(25000, true);
+    
 retry:
     ssd1306_stm.seek(0);
     Wire.beginTransmission(ssd1306_addr);
@@ -185,7 +193,10 @@ void loop() {
     Serial.println("ms");
     write_frame();
 #if defined(__AVR__)
+    static bool ledon = false;
     if(millis()>=ts+1000) {
+        digitalWrite(LED_BUILTIN,ledon?HIGH:LOW);
+        ledon=!ledon;
         ts = millis();
         Serial.print("used ram is ");
         Serial.print(8192-min_free_ram());
