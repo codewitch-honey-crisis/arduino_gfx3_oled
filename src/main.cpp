@@ -82,12 +82,6 @@ static vector_font poppins(poppins_decoder);
 static text_info txt_info("hello!",poppins,32);    
 static progmem_stream ssd1306_stm(ssd1306_init,sizeof(ssd1306_init));
 static const auto layout = default_text_layout(text_justify::center);
-static const auto tedges = text_edges((srect16)frame_buffer.bounds(),txt_info,layout);
-//static const auto sstyle = stroke_style(1,line_cap::butt,line_join::round);
-//static const auto sedges = stroke(tedges,sstyle);
-//static uint8_t edge_data[2048];
-//static edge_list fedge_list(edge_data,sizeof(edge_data));
-//static auto fedges = flatten_edges(sedges,fedge_list,1);
 
 static void write_frame() {
     // horizontal addressing mode wraps inside this window, so the data below
@@ -188,11 +182,14 @@ void loop() {
     frame_buffer.clear();
     draw::fast_rectangle(frame_buffer,frame_buffer.bounds().inflate(-25,-12).offset(0,5),gsc_pixel<1>(1));
     // centered on the screen, then turned X degrees about the screen's center
-    if(gfx_result::out_of_memory == draw::rasterize(
+    if(gfx_result::out_of_memory == draw::text(
         frame_buffer,
-        tedges,
-        gsc_pixel<1>(1),fill_rule::even_odd,
-        matrix::create_translate(0,8)*matrix::create_rotate(30-adjangle,{64,32})
+        (srect16)frame_buffer.bounds(),
+        txt_info,
+        layout,
+        gsc_pixel<1>(1),
+        matrix::create_translate(0,8)*matrix::create_rotate(30-adjangle,{64,32}),
+        resample_mode::automatic
     )) {
         Serial.print("Out of memory drawing text. Possible static heap frag. high water is ");
         Serial.print((int)static_heap().high_water());
